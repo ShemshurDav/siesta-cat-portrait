@@ -13,7 +13,7 @@ header,nav,.bar{display:flex;align-items:center;justify-content:space-between;ga
 header{margin-bottom:17px}h1{font:400 38px/1.15 Georgia,serif;letter-spacing:-.03em;margin:0}
 button{color:inherit;border:0;background:transparent;font:inherit;cursor:pointer;line-height:1.2;transition:background .16s;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border-radius:26px;white-space:nowrap}button:hover{background:#ffffff17}
 button:focus-visible,input:focus-visible{outline:2px solid #ffc791;outline-offset:3px}
-nav{background:#0c141c88;border-radius:28px;padding:4px;gap:2px}nav button{font-weight:550}
+nav{background:#0c141c88;border-radius:28px;padding:4px;gap:2px}nav button{font-weight:550;font-size:15px}
 button[aria-pressed=true]{color:#1e2732;background:#efe8d9}
 figure{margin:0;position:relative;overflow:hidden;border-radius:17px;aspect-ratio:8/7;background:#344351}
 img,video{width:100%;height:100%;display:block;object-fit:contain}img{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-drag:none}img:active{cursor:grabbing}
@@ -21,17 +21,21 @@ img,video{width:100%;height:100%;display:block;object-fit:contain}img{touch-acti
 input{cursor:pointer;accent-color:#edc098;flex:1;min-width:40px}
 output{min-width:60px;text-align:right;font-size:14px;color:#edc098;font-variant-numeric:tabular-nums}
 p{margin:4px 0 0;color:#bcc6d1;text-align:center;font-size:14px}
-#list{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:12px}
-#list button{font-size:14px;min-height:34px}
+#detail,#list{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:12px}
+#detail button,#list button{font-size:14px;min-height:34px}#rest{cursor:zoom-in;touch-action:manipulation}figure.square{aspect-ratio:1}
 svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-@media(max-height:965px){main{max-width:760px}}@media(max-height:845px){main{max-width:680px}}@media(max-height:775px){main{max-width:600px}}@media(max-height:700px){main{max-width:530px}}@media(max-width:520px){header{gap:4px}h1{font-size:28px}nav button{min-height:35px;font-size:14px;padding:7px 9px}.bar{gap:5px}main{padding:12px 0}#list button{padding:7px 11px}p{font-size:13px}}
+@media(max-height:965px){main{max-width:760px}}@media(max-height:845px){main{max-width:680px}}@media(max-height:775px){main{max-width:600px}}@media(max-height:700px){main{max-width:530px}}@media(max-width:615px){header{gap:8px;flex-direction:column}h1{font-size:29px}nav{width:100%;justify-content:center}nav button svg{display:none}nav button{flex:1}nav button{min-height:35px;font-size:14px;padding:7px 9px}.bar{gap:5px}main{padding:12px 0}#list button{padding:7px 11px}p{font-size:14px}}
+@media(max-width:390px){nav button{gap:4px;padding:8px 5px}nav button svg{width:15px}}@media(max-width:370px){nav{border-radius:24px;display:grid;grid-template-columns:1fr 1fr}}
 </style></head>
 <body><main><header><h1>Сиеста</h1>
 <nav aria-label="Режим просмотра">
 <button id="spin" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M7 16C-3 13 1 7 12 7c12 0 15 9 0 10m3-3-3 3 3 3"/></svg>360°</button>
 <button id="motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4l13 8L6 20z"/></svg>Движения</button>
+<button id="portrait" aria-pressed="false">Портрет</button>
+<button id="belly" aria-pressed="false">На спине</button>
 </nav></header>
-<figure><img src="views/00.jpg" fetchpriority="high" alt="Пушистый полосатый кот с белой грудкой лежит, вытянув лапы" id="photo" draggable="false"><video poster="views/00.jpg" playsinline muted id="film" hidden controls preload="metadata"></video></figure>
+<figure><img src="views/00.jpg" fetchpriority="high" alt="Пушистый полосатый кот с белой грудкой лежит, вытянув лапы" id="photo" draggable="false"><video poster="views/00.jpg" playsinline muted id="film" hidden controls preload="metadata"></video><img id="rest" alt="Кот лежит на спине, поджав белые лапки" hidden draggable="false"></figure>
+<div id="detail" hidden><button id="whole" aria-pressed="true">Целиком</button><button id="close" aria-pressed="false">Мордочка</button></div>
 <section id="rotate"><div class="bar">
 <button id="prev" title="Влево" aria-label="Влево">←</button><input id="pos" type="range" min="0" max="47" step="1" value="0" aria-label="Поворот">
 <button id="next" title="Вправо" aria-label="Вправо">→</button><output id="deg">0°</output>
@@ -69,7 +73,42 @@ document.onkeydown=e=>{
  if(e.key==='ArrowLeft')show(index-1);
  if(e.key==='Home')show(0);
 };
+let magnified=false;
+function closeup(focus){
+ magnified=focus;
+ el('rest').alt=focus?'Мордочка кота в позе на спине':'Кот лежит на спине, поджав белые лапки';
+ el('rest').src=focus?'face-B.jpg':'belly.jpg';
+ el('rest').style.cursor=focus?'zoom-out':'zoom-in';
+ el('whole').setAttribute('aria-pressed',String(!focus));
+ el('close').setAttribute('aria-pressed',String(focus));
+}
+el('rest').onclick=()=>{if(el('detail').hidden)mode(false);else closeup(!magnified)};
+el('portrait').onclick=()=>{
+ mode(false);
+ el('spin').setAttribute('aria-pressed','false');
+ el('portrait').setAttribute('aria-pressed','true');
+ el('rest').hidden=false;
+ el('rest').src='face-A.jpg';
+ el('rest').alt='Крупный план мордочки кота с жёлто-зелёными глазами';
+ el('rest').style.cursor='zoom-out';
+ img.hidden=el('rotate').hidden=true;
+ img.parentElement.classList.add('square');
+};
+el('whole').onclick=()=>closeup(false);
+el('close').onclick=()=>closeup(true);
+el('belly').onclick=()=>{
+ mode(false);
+ el('spin').setAttribute('aria-pressed','false');
+ el('belly').setAttribute('aria-pressed','true');
+ el('rest').hidden=el('detail').hidden=false;
+ img.hidden=el('rotate').hidden=true;
+ img.parentElement.classList.add('square');closeup(false);
+};
 function mode(video){
+ img.parentElement.classList.remove('square');
+ el('portrait').setAttribute('aria-pressed','false');
+ el('belly').setAttribute('aria-pressed','false');
+ el('rest').hidden=el('detail').hidden=true;
  el('spin').setAttribute('aria-pressed',String(!video));el('motion').setAttribute('aria-pressed',String(video));
  v.hidden=list.hidden=!video; img.hidden=el('rotate').hidden=video;
  if(video){if(!v.src)v.src='siesta.mp4';play(0)}
