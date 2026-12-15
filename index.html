@@ -1,130 +1,62 @@
-<!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Сиеста · 3D-портрет кота</title>
-<meta name="description" content="Поверните портрет на 360° и посмотрите, как кот прислушивается, потягивается и засыпает.">
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131e29">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Погладьте кота, бросьте ему клубок и повторите за ним мелодию. Интерактивный 3D-портрет.">
 <meta property="og:image" content="https://shemshurdav.github.io/siesta-cat-portrait/views/00.jpg">
-<meta name="theme-color" content="#131b24">
-<style>
-*{box-sizing:border-box}body{margin:0;color:#eae5da;background:radial-gradient(ellipse at 50% 30%,#273748,#131b24 74%);font:16px/1.45 'Segoe UI',system-ui,sans-serif;display:grid;place-items:center;min-height:0}
-main{width:min(920px,calc(100vw - 32px));padding:22px 0}
-header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{margin-bottom:17px}h1{font:400 38px/1.15 Georgia,serif;letter-spacing:-.03em;margin:0}
-button{color:inherit;border:0;background:transparent;font:inherit;cursor:pointer;line-height:1.2;transition:background .16s;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border-radius:26px;white-space:nowrap}button:hover{background:#ffffff17}
-button:focus-visible,input:focus-visible{outline:2px solid #ffc791;outline-offset:3px}
-nav{background:#0c141c88;border-radius:28px;padding:4px;gap:2px}nav button{font-weight:550;font-size:15px}
-button[aria-pressed=true]{color:#1e2732;background:#efe8d9}
-figure{margin:0;position:relative;overflow:hidden;border-radius:17px;aspect-ratio:8/7;background:#344351}
-img,video{width:100%;height:100%;display:block;object-fit:contain}img{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-drag:none}img:active{cursor:grabbing}
-[hidden]{display:none!important}.bar{padding:10px 0 2px}.bar button{font-size:21px;padding:4px;width:42px}
-input{cursor:pointer;accent-color:#edc098;flex:1;min-width:40px}
-output{min-width:60px;text-align:right;font-size:14px;color:#edc098;font-variant-numeric:tabular-nums}
-p{margin:4px 0 0;color:#bcc6d1;text-align:center;font-size:14px}
-#detail,#list{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:12px}
-#detail button,#list button{font-size:14px;min-height:34px}#rest{cursor:zoom-in;touch-action:manipulation}figure.square{aspect-ratio:1}
-svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-@media(max-height:965px){main{max-width:760px}}@media(max-height:845px){main{max-width:680px}}@media(max-height:775px){main{max-width:600px}}@media(max-height:700px){main{max-width:530px}}@media(max-width:615px){header{gap:8px;flex-direction:column}h1{font-size:29px}nav{width:100%;justify-content:center}nav button svg{display:none}nav button{flex:1}nav button{min-height:35px;font-size:14px;padding:7px 9px}.bar{gap:5px}main{padding:12px 0}#list button{padding:7px 11px}p{font-size:14px}}
-@media(max-width:390px){nav button{gap:4px;padding:8px 5px}nav button svg{width:15px}}@media(max-width:370px){nav{border-radius:24px;display:grid;grid-template-columns:1fr 1fr}}
-</style></head>
-<body><main><header><h1>Сиеста</h1>
-<nav aria-label="Режим просмотра">
-<button id="spin" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M7 16C-3 13 1 7 12 7c12 0 15 9 0 10m3-3-3 3 3 3"/></svg>360°</button>
-<button id="motion" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4l13 8L6 20z"/></svg>Движения</button>
-<button id="portrait" aria-pressed="false">Портрет</button>
-<button id="belly" aria-pressed="false">На спине</button>
-</nav></header>
-<figure><img src="views/00.jpg" fetchpriority="high" alt="Пушистый полосатый кот с белой грудкой лежит, вытянув лапы" id="photo" draggable="false"><video poster="views/00.jpg" playsinline muted id="film" hidden controls preload="metadata"></video><img id="rest" alt="Кот лежит на спине, поджав белые лапки" hidden draggable="false"></figure>
-<div id="detail" hidden><button id="whole" aria-pressed="true">Целиком</button><button id="close" aria-pressed="false">Мордочка</button></div>
-<section id="rotate"><div class="bar">
-<button id="prev" title="Влево" aria-label="Влево">←</button><input id="pos" type="range" min="0" max="47" step="1" value="0" aria-label="Поворот">
-<button id="next" title="Вправо" aria-label="Вправо">→</button><output id="deg">0°</output>
-<button id="home" aria-label="Вернуть исходный ракурс" title="Вернуть исходный ракурс">↺</button></div>
-<p>Потяните за изображение, чтобы повернуть кота.</p></section>
-<div id="list" hidden><button aria-pressed="true">Весь ролик</button><button>Моргание</button><button>На звук</button><button>Потягивание</button><button>Дремота</button></div>
-</main><script>
-const el=id=>document.getElementById(id),img=el('photo'),v=el('film'),slider=el('pos'),list=el('list');
-const frames=Array.from({length:48},(_,i)=>'views/'+String(i).padStart(2,'0')+'.jpg');
-const warmed=new Set();
-function preload(n){
- const i=(n+48)%48;
- if(warmed.has(i))return;
- warmed.add(i);
- const next=new Image();next.src=frames[i];
-}
-function warm(){
- for(let n=1;n<25;n++)setTimeout(()=>{preload(index+n);preload(index-n)},n*85);
-}
-let index=0,grab=null,part=0;
-function show(n){
- index=((n%frames.length)+frames.length)%frames.length;
- img.src=frames[index];slider.value=index;
- if(index){preload(index-1);preload(index+1)}
- el('deg').textContent=String(index*360/frames.length).replace('.',',')+'°';
-}
-img.onpointerdown=e=>{warm();img.setPointerCapture(e.pointerId);grab={x:e.clientX,base:index}};
-img.onpointermove=e=>{if(grab)show(grab.base+Math.round((grab.x-e.clientX)/img.width*36))};
-img.onlostpointercapture=()=>grab=null;
-el('prev').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1);
-el('home').onclick=()=>show(0);slider.oninput=()=>show(+slider.value);
-document.onkeydown=e=>{
- if(img.hidden||e.target===slider)return;
- if(e.key==='ArrowRight')show(index+1);
- if(e.key==='ArrowLeft')show(index-1);
- if(e.key==='Home')show(0);
-};
-let magnified=false;
-function closeup(focus){
- magnified=focus;
- el('rest').alt=focus?'Мордочка кота в позе на спине':'Кот лежит на спине, поджав белые лапки';
- el('rest').src=focus?'face-B.jpg':'belly.jpg';
- el('rest').style.cursor=focus?'zoom-out':'zoom-in';
- el('whole').setAttribute('aria-pressed',String(!focus));
- el('close').setAttribute('aria-pressed',String(focus));
-}
-el('rest').onclick=()=>{if(el('detail').hidden)mode(false);else closeup(!magnified)};
-el('portrait').onclick=()=>{
- mode(false);
- el('spin').setAttribute('aria-pressed','false');
- el('portrait').setAttribute('aria-pressed','true');
- el('rest').hidden=false;
- el('rest').src='face-A.jpg';
- el('rest').alt='Крупный план мордочки кота с жёлто-зелёными глазами';
- el('rest').style.cursor='zoom-out';
- img.hidden=el('rotate').hidden=true;
- img.parentElement.classList.add('square');
-};
-el('whole').onclick=()=>closeup(false);
-el('close').onclick=()=>closeup(true);
-el('belly').onclick=()=>{
- mode(false);
- el('spin').setAttribute('aria-pressed','false');
- el('belly').setAttribute('aria-pressed','true');
- el('rest').hidden=el('detail').hidden=false;
- img.hidden=el('rotate').hidden=true;
- img.parentElement.classList.add('square');closeup(false);
-};
-function mode(video){
- img.parentElement.classList.remove('square');
- el('portrait').setAttribute('aria-pressed','false');
- el('belly').setAttribute('aria-pressed','false');
- el('rest').hidden=el('detail').hidden=true;
- el('spin').setAttribute('aria-pressed',String(!video));el('motion').setAttribute('aria-pressed',String(video));
- v.hidden=list.hidden=!video; img.hidden=el('rotate').hidden=video;
- if(video){if(!v.src)v.src='siesta.mp4';play(0)}
- else v.pause()
-}
-function play(i){
- part=i;[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
- v.loop=!i;v.currentTime=i?3*(i-1):0;v.play().catch(()=>{});
-}
-function monitor(){
- if(part&&!v.hidden&&!v.paused&&!v.seeking&&(v.currentTime>=part*3-.012||v.currentTime<3*(part-1)-.05))v.currentTime=3*(part-1);
- requestAnimationFrame(monitor)
-}
-v.onended=()=>{if(part&&!v.hidden)play(part)};
-[...list.children].forEach((b,j)=>b.onclick=()=>play(j));
-el('motion').onclick=()=>mode(true);el('spin').onclick=()=>mode(false);
-show(0);monitor();
-if(!navigator.connection?.saveData) setTimeout(warm,500);
-</script></body></html>
+<title>Сиеста · Поиграть с котом</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 42 38"><path d="M5 22Q1 14 4 3Q10 4 15 10Q21 8 27 10Q32 4 38 3Q40 13 37 22Q35 34 21 34Q7 34 5 22Z"/><path d="M10 19q3 4 6 0m10 0q3 4 6 0m-13 4h4l-2 2zM11 25l-10 2m10 1-7 4m27-7 10 2m-10 1 7 4"/></svg>Сиеста</h1>
+<nav aria-label="Режим">
+<button data-view="play" aria-pressed="true">Играть</button>
+<button data-view="spin">360°</button>
+<button data-view="film">Кино</button>
+<button data-view="album">Альбом</button>
+</nav>
+<button id="sound" class="round" aria-pressed="false" aria-label="Звук" title="Включить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+</header>
+<figure>
+<img id="photo" src="views/00.jpg" fetchpriority="high" alt="Полосатый кот с белой грудкой лежит, вытянув лапы" draggable="false">
+<div id="play">
+<div id="screen"></div>
+<div id="invite" aria-hidden="true">Погладь меня<svg viewBox="0 0 120 50"><path d="M4 20c36 36 66 16 54-3S27 44 108 18m-15-4 17 3-10 14"/></svg></div>
+<div id="target" hidden></div>
+<button id="yarn" aria-label="Бросить клубок к лапе" hidden>
+<svg viewBox="0 0 72 72"><defs><radialGradient id="wool" cx="30%" cy="20%" r="80%"><stop stop-color="#ffd9bc"/><stop offset=".6" stop-color="#fc967d"/><stop offset="1" stop-color="#bd5446"/></radialGradient></defs>
+<circle cx="36" cy="36" r="32" fill="url(#wool)"/><path d="M6 48Q24 21 60 15M4 41Q22 17 55 10M5 32Q24 12 49 7M10 20Q25 9 39 5M19 36Q43 38 55 61M14 41Q39 43 50 65M11 46Q31 47 44 67M9 51Q25 53 37 68M29 30Q51 33 60 56M36 25Q60 33 64 50M43 22Q64 29 68 42M51 18Q61 21 67 31"/></svg></button>
+<div id="notes" hidden>
+<button aria-label="Ушко">1</button><button aria-label="Лапка">2</button><button aria-label="Бочок">3</button><button aria-label="Хвост">4</button>
+</div>
+<div id="effects" aria-hidden="true"></div>
+<div id="round" hidden></div>
+<button id="snap" class="round" aria-label="Сохранить кадр" title="Сохранить кадр"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</div>
+<video id="film" playsinline muted controls hidden preload="none"></video>
+<img id="rest" draggable="false" alt="" hidden>
+</figure>
+<section id="actions">
+<div class="dock">
+<button id="pet"><svg viewBox="0 0 32 32"><path d="M14 27C8 23 3 19 3 13q0-6 6-6 4 0 7 5 3-5 7-5 6 0 6 6c0 6-6 11-13 16Z"/><path d="M8 14q0-2 2-2"/></svg>Гладить</button>
+<button id="call"><svg viewBox="0 0 32 32"><path d="M5 24h21l-3-5v-6a8 8 0 0 0-16 0v6zM12 27q3 4 6 0M15 5V3m9 0q4 2 5 7M3 8l2-4"/></svg>Позвать</button>
+<button id="ball" aria-pressed="false"><svg viewBox="0 0 32 32"><circle cx="14" cy="15" r="11"/><path d="M4 19Q9 9 22 8M3 15Q9 6 17 5M10 13q10 2 11 10M7 16q9 2 11 9M5 19q7 1 10 7m0-16q7 1 10 7M16 26c6 7 9-5 14 1"/></svg>Клубок</button>
+<button id="echo" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M11 23V9l15-4v14M11 14l15-4"/><ellipse cx="7" cy="24" rx="4" ry="3.5"/><ellipse cx="22" cy="20" rx="4" ry="3.5"/></svg>Повтори</button>
+<button id="sleep" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M13 4a12 12 0 1 0 15 15A12 12 0 0 1 13 4ZM23 3v8m-4-4h8m0 5v4m-2-2h4"/></svg><span>Усыпить</span></button>
+</div>
+<div class="guide"><span id="hint" role="status"></span> <button id="again" hidden>Ещё раз</button></div>
+</section>
+<section id="rotate" hidden>
+<div class="bar"><button id="prev" aria-label="Влево">←</button><input id="pos" type="range" min="0" max="47" step="1" value="0" aria-label="Поворот"><button id="next" aria-label="Вправо">→</button><output id="deg">0°</output><button id="home" aria-label="Вернуть исходный ракурс">↺</button></div>
+<p>Потяните за изображение, чтобы повернуть кота.</p>
+</section>
+<section id="list" class="options" hidden><button>Весь ролик</button><button>Моргание</button><button>На звук</button><button>Потягивание</button><button>Дремота</button></section>
+<section id="album" class="options" hidden><button>Портрет</button><button>На спине</button><button>Мордочка</button></section>
+</main>
+<script src="cat.js"></script>
+</body></html>
